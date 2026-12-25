@@ -280,7 +280,7 @@ compare them with the published supplement.
     head, rest = readme.split(MARK_START)
     tail = rest.split(MARK_END)[1]
     readme_path.write_text(
-        f"{head}{MARK_START}\n{table}\n\n{caveats}\n{MARK_END}{tail}", encoding="utf-8", newline="\n"
+        f"{head}{MARK_START}\n\n{table}\n\n{caveats}\n\n{MARK_END}{tail}", encoding="utf-8", newline="\n"
     )
 
     sys.stdout.reconfigure(encoding="utf-8")  # Windows consoles default to cp1252

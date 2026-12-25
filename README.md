@@ -40,6 +40,7 @@ pairs opens, and that produces the sawtooth. Equations are in [METHODS.md](docs/
 ## Validation
 
 <!-- benchmark:start -->
+
 | Quantity | Kind | Paper | Our model | Difference |
 |---|---|---|---|---|
 | Mean unzipping force, 7 °C (pN) | prediction | 19.72 | 20.76 | +5.2% |
@@ -57,6 +58,7 @@ How to read this:
   but it does not prove an accuracy of a few percent.
 - **Temperature slope.** This is the stronger test, because composition barely changes it (-0.183 to
   -0.184 pN/K). Our slope is 11% too steep, which is outside the paper's error bar of 0.003 pN/K.
+
 <!-- benchmark:end -->
 
 *Input* rows use the paper's own measurements, so they are not predictions. The predicted forces combine

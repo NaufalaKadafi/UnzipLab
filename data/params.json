@@ -1,0 +1,245 @@
+{
+  "_about": "Every model parameter with value, unit and source. status is SOURCED or ASUMSI (assumption, to be shown in the app).",
+  "sources": {
+    "rissone2025": {
+      "citation": "Rissone, Rico-Pasto, Smith, Ritort, DNA calorimetric force spectroscopy at single base pair resolution, Nature Communications 16:2688 (2025)",
+      "url": "https://doi.org/10.1038/s41467-025-57340-5"
+    },
+    "rissone2024_arxiv": {
+      "citation": "Preprint v1 of rissone2025, including Extended Data tables, arXiv:2404.18785v1 (2024)",
+      "url": "https://arxiv.org/abs/2404.18785v1"
+    },
+    "santalucia2004": {
+      "citation": "SantaLucia and Hicks, Annu. Rev. Biophys. Biomol. Struct. 33:415-440 (2004), as tabulated in Biopython 1.89, Bio.SeqUtils.MeltingTemp.DNA_NN4",
+      "url": "https://github.com/biopython/biopython/blob/master/Bio/SeqUtils/MeltingTemp.py"
+    },
+    "huguet2010": {
+      "citation": "Huguet et al., Single-molecule derivation of salt dependent base-pair free energies in DNA, PNAS 107:15431 (2010), read as arXiv:1010.1188",
+      "url": "https://arxiv.org/abs/1010.1188"
+    },
+    "huguet2009": {
+      "citation": "Huguet, Forns, Ritort, Statistical properties of metastable intermediates in DNA unzipping, Phys. Rev. Lett. (2009), read as arXiv:1010.1169",
+      "url": "https://arxiv.org/abs/1010.1169"
+    },
+    "genbank_lambda": {
+      "citation": "Escherichia phage Lambda, complete genome, GenBank J02459.1, 48502 bp",
+      "url": "https://www.ncbi.nlm.nih.gov/nuccore/J02459.1"
+    }
+  },
+  "parameters": {
+    "salt_nacl": {
+      "value": 1.0,
+      "unit": "mol/L",
+      "source": "rissone2025",
+      "status": "SOURCED",
+      "note": "Nearest-neighbor and ssDNA parameters below all refer to 1 M NaCl."
+    },
+    "nn_santalucia2004": {
+      "value": {
+        "AA/TT": {
+          "dH": -7.6,
+          "dS": -21.3
+        },
+        "AT/TA": {
+          "dH": -7.2,
+          "dS": -20.4
+        },
+        "TA/AT": {
+          "dH": -7.2,
+          "dS": -21.3
+        },
+        "CA/GT": {
+          "dH": -8.5,
+          "dS": -22.7
+        },
+        "GT/CA": {
+          "dH": -8.4,
+          "dS": -22.4
+        },
+        "CT/GA": {
+          "dH": -7.8,
+          "dS": -21.0
+        },
+        "GA/CT": {
+          "dH": -8.2,
+          "dS": -22.2
+        },
+        "CG/GC": {
+          "dH": -10.6,
+          "dS": -27.2
+        },
+        "GC/CG": {
+          "dH": -9.8,
+          "dS": -24.4
+        },
+        "GG/CC": {
+          "dH": -8.0,
+          "dS": -19.9
+        }
+      },
+      "unit": {
+        "dH": "kcal/mol",
+        "dS": "cal/mol/K"
+      },
+      "source": "santalucia2004",
+      "status": "SOURCED",
+      "note": "Duplex initiation and terminal terms are omitted: the hairpin stem is already nucleated."
+    },
+    "ssdna_vs_temperature": {
+      "value": {
+        "T_celsius": [
+          7,
+          10,
+          13,
+          16,
+          19,
+          22,
+          25,
+          30,
+          35,
+          42
+        ],
+        "persistence_length": [
+          0.74,
+          0.68,
+          0.73,
+          0.67,
+          0.78,
+          0.79,
+          0.77,
+          0.75,
+          0.88,
+          0.88
+        ],
+        "persistence_length_err": [
+          0.07,
+          0.02,
+          0.03,
+          0.02,
+          0.02,
+          0.03,
+          0.02,
+          0.02,
+          0.02,
+          0.04
+        ],
+        "interphosphate_distance": [
+          0.647,
+          0.631,
+          0.662,
+          0.672,
+          0.655,
+          0.657,
+          0.647,
+          0.665,
+          0.639,
+          0.641
+        ],
+        "interphosphate_distance_err": [
+          0.003,
+          0.009,
+          0.001,
+          0.001,
+          0.001,
+          0.001,
+          0.001,
+          0.001,
+          0.001,
+          0.001
+        ]
+      },
+      "unit": {
+        "T_celsius": "C",
+        "persistence_length": "nm",
+        "interphosphate_distance": "nm"
+      },
+      "source": "rissone2024_arxiv",
+      "status": "SOURCED",
+      "note": "Extended Data Table 1. INPUT to our model, so matching the persistence length benchmarks is not a prediction. The text quotes a slope of +4(1)e-4 nm/K for the interphosphate distance, but an unweighted fit to these tabulated values gives -1.7(4.0)e-4 nm/K."
+    },
+    "helix_diameter": {
+      "value": 2.0,
+      "unit": "nm",
+      "source": "rissone2025",
+      "status": "SOURCED",
+      "note": "Methods, Eq. 7: freely jointed dipole."
+    },
+    "handle_length": {
+      "value": 29,
+      "unit": "bp",
+      "source": "rissone2025",
+      "status": "SOURCED"
+    },
+    "effective_stiffness": {
+      "value": 60.0,
+      "unit": "pN/um",
+      "source": "huguet2009",
+      "status": "ASUMSI",
+      "note": "ASUMSI: measured trap stiffness 60 +/- 5 pN/um from an earlier experiment of the same group, used as the combined trap and handle stiffness because 29 bp handles are much stiffer than the trap. The 2025 paper fits k_eff at each temperature; we found no printed value in the text we read."
+    },
+    "loop_free_energy": {
+      "value": 2.27,
+      "unit": "kcal/mol",
+      "source": "huguet2010",
+      "status": "ASUMSI",
+      "note": "ASUMSI: Fig. S13 best fit for the ACTA tetraloop. Its temperature is not varied in our model. The 2010 paper reports that it affects only the last rip."
+    },
+    "hairpin_sequence": {
+      "value": {
+        "accession": "J02459.1",
+        "start_1based": 41733,
+        "end_1based": 48502,
+        "length_bp": 6770,
+        "unzipping_starts_at": "end_1based (cosR)",
+        "loop": "ACTA"
+      },
+      "unit": "bp",
+      "source": "huguet2010",
+      "status": "SOURCED",
+      "note": "6770 bp BamHI-cosR fragment of lambda DNA. We confirmed the fragment length in genbank_lambda. The 3593 bp sequence of rissone2025 is not printed in the sources we could open, so validation covers force level and temperature trend, not individual rips."
+    }
+  },
+  "benchmarks": {
+    "mean_force_7C": {
+      "value": 19.72,
+      "unit": "pN",
+      "source": "rissone2024_arxiv",
+      "status": "SOURCED",
+      "note": "The published text says about 20 pN."
+    },
+    "mean_force_25C": {
+      "value": 16.75,
+      "unit": "pN",
+      "source": "rissone2024_arxiv",
+      "status": "SOURCED"
+    },
+    "mean_force_42C": {
+      "value": 14.06,
+      "unit": "pN",
+      "source": "rissone2024_arxiv",
+      "status": "SOURCED",
+      "note": "The published text says about 14 pN."
+    },
+    "mean_force_slope": {
+      "value": -0.165,
+      "unit": "pN/K",
+      "source": "rissone2025",
+      "status": "SOURCED",
+      "note": "Uncertainty 0.003."
+    },
+    "persistence_length_280K": {
+      "value": 0.74,
+      "unit": "nm",
+      "source": "rissone2025",
+      "status": "SOURCED",
+      "note": "Uncertainty 0.07. Model input."
+    },
+    "persistence_length_315K": {
+      "value": 0.88,
+      "unit": "nm",
+      "source": "rissone2025",
+      "status": "SOURCED",
+      "note": "Uncertainty 0.04. Model input."
+    }
+  }
+}

@@ -1,4 +1,4 @@
-# Virtual Optical Tweezers (working title)
+# UnzipLab: Unzipping DNA in a Virtual Optical Tweezer
 
 Computational Science Challenge 2026, track: Computational Physics.
 

@@ -1,4 +1,4 @@
-# Proyek hackathon: Virtual Optical Tweezers (simulator DNA unzipping)
+# Proyek hackathon: UnzipLab (simulator DNA unzipping, virtual optical tweezers)
 
 Computational Science Challenge 2026, Global Innovation League.
 Halaman acara: https://computational-science.devpost.com/

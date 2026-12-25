@@ -48,12 +48,16 @@ def helix_orientation_energy(force, diameter, t_kelvin):
     return force * helix_extension(force, diameter, t_kelvin) - kbt(t_kelvin) * log_sinhc
 
 
+def load_genome():
+    """Complete lambda DNA sequence, GenBank J02459.1."""
+    lines = (DATA_DIR / "lambda_J02459.fasta").read_text().splitlines()
+    return "".join(line.strip() for line in lines if not line.startswith(">"))
+
+
 def load_lambda_hairpin():
     """Stem of the 6.8 kb hairpin, read from the open end (cosR) toward the loop."""
     spec = load_parameters()["hairpin_sequence"]["value"]
-    lines = (DATA_DIR / "lambda_J02459.fasta").read_text().splitlines()
-    genome = "".join(line.strip() for line in lines if not line.startswith(">"))
-    return reverse_complement(genome[spec["start_1based"] - 1 : spec["end_1based"]])
+    return reverse_complement(load_genome()[spec["start_1based"] - 1 : spec["end_1based"]])
 
 
 @dataclass
@@ -75,7 +79,7 @@ class UnzippingCurve:
 class UnzippingModel:
     """Hairpin of given sequence and temperature, pulled by a stiff-position trap."""
 
-    def __init__(self, sequence, t_kelvin, *, k_eff=None, loop_nt=4, nn_table=None):
+    def __init__(self, sequence, t_kelvin, *, k_eff=None, nn_table=None):
         params = load_parameters()
         if k_eff is None:
             k_eff = pn_per_um_to_pn_per_nm(params["effective_stiffness"]["value"])
@@ -88,7 +92,7 @@ class UnzippingModel:
 
         # Two strands are released per base pair; the loop joins when all are open.
         self.nucleotides = 2.0 * np.arange(self.n_bp + 1)
-        self.nucleotides[-1] += loop_nt
+        self.nucleotides[-1] += len(params["hairpin_sequence"]["value"]["loop"])
 
         f = np.arange(0.0, FORCE_CAP + FORCE_STEP / 2, FORCE_STEP)
         elastic = (1, self.lp, self.db, t_kelvin)

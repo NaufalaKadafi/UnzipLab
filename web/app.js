@@ -1,5 +1,6 @@
 "use strict";
-/* UnzipLab demo. Reads the grid computed by core/validate.py; does no physics itself. */
+/* UnzipLab demo. Reads results computed by core/validate.py and
+   core/sensitivity.py; does no physics itself. */
 
 const DATA = "../data/";
 const PULL_NM_PER_S = 180; // display speed of the animation only
@@ -11,7 +12,7 @@ const COMPLEMENT = { A: "T", T: "A", G: "C", C: "G" };
 const $ = (id) => document.getElementById(id);
 const PLOT_CONFIG = { displayModeBar: false, responsive: true };
 
-let grid, params, sequence;
+let grid, params, sequence, extra;
 let curve, lam = 0, playing = false, lastFrame = 0, lastChart = 0;
 
 const css = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
@@ -184,6 +185,96 @@ function drawTrend() {
   }), PLOT_CONFIG);
 }
 
+/* ---------- extensions ---------- */
+
+function drawLandscape() {
+  const g = extra.landscape;
+  // Low energy is where the molecule is, so it gets the strongest colour.
+  const dark = matchMedia("(prefers-color-scheme: dark)").matches;
+  const ramp = ["#0e3d7e", "#1b64be", "#338ced", "#84b9f3", "#cce3fd"];
+  const steps = dark ? [...ramp].reverse() : ramp;
+  const scale = steps.map((c, i) => [i / steps.length, c]).concat([[1, css("--surface")]]);
+  // Most probable state at each trap position.
+  const best = g.trap_position.map((_, j) => {
+    let k = 0;
+    g.energy_kbt.forEach((r, i) => { if (r[j] < g.energy_kbt[k][j]) k = i; });
+    return g.open_bp[k];
+  });
+  Plotly.react("landscape", [
+    { type: "heatmap", x: g.trap_position, y: g.open_bp, z: g.energy_kbt, colorscale: scale,
+      zmin: 0, zmax: g.max_kbt,
+      colorbar: { thickness: 12, outlinewidth: 0, tickfont: { color: css("--ink-2") },
+        title: { text: "kBT", font: { color: css("--ink-2") } } },
+      hovertemplate: "%{x} nm, %{y} open: %{z} kBT<extra></extra>" },
+    { x: g.trap_position, y: best, mode: "lines", hoverinfo: "skip",
+      line: { color: css("--at"), width: 2, shape: "hvh" } },
+  ], layout("Trap position (nm)", "Open base pairs", {
+    hovermode: "closest", xaxis: { tickformat: ",d" }, yaxis: { tickformat: ",d", showgrid: false },
+    margin: { l: 60, r: 12, t: 10, b: 44 },
+  }), PLOT_CONFIG);
+  let jump = 1;
+  for (let j = 1; j < best.length; j++) if (best[j] - best[j - 1] > best[jump] - best[jump - 1]) jump = j;
+  $("landscape-note").textContent =
+    `Colour shows how far each state lies above the most stable one. Near ${fmt(g.trap_position[jump])} nm two ` +
+    `separate valleys have equal energy, and the most stable state (orange line) switches from ` +
+    `${fmt(best[jump - 1])} to ${fmt(best[jump])} open base pairs. The strands suddenly get longer, so the force drops.`;
+}
+
+function drawTornado() {
+  const rows = [...extra.tornado].reverse(); // Plotly draws the first row at the bottom
+  const bar = (key, name, colour, text) => ({
+    type: "bar", orientation: "h", name, y: rows.map((r) => r.motif), x: rows.map((r) => r[key]),
+    width: 0.62, marker: { color: css(colour) },
+    customdata: rows.map((r) => 100 * r.fraction),
+    hovertemplate: `%{y}, ${text}: %{x:+.3f} pN<br>%{customdata:.1f}% of the stacks<extra></extra>`,
+  });
+  const by = extra.shift_kcal_mol;
+  Plotly.react("tornado", [
+    bar("less_stable", `${by} kcal/mol less stable`, "--at", "less stable"),
+    bar("more_stable", `${by} kcal/mol more stable`, "--gc", "more stable"),
+  ], layout("Change in mean unzipping force (pN)", "", {
+    barmode: "overlay", hovermode: "closest", showlegend: true, margin: { l: 62, r: 12, t: 10, b: 44 },
+    legend: { orientation: "h", x: 0, y: 1.02, yanchor: "bottom", font: { color: css("--ink-2") } },
+    yaxis: { showgrid: false }, xaxis: { showgrid: true, zeroline: true, zerolinecolor: css("--axis") },
+  }), PLOT_CONFIG);
+  const top = extra.tornado[0], low = extra.tornado[extra.tornado.length - 1];
+  $("tornado-note").textContent =
+    `Each stack of two neighbouring pairs is shifted by ${by} kcal/mol on its own. The effect follows how often ` +
+    `the stack occurs: ${top.motif} makes up ${(100 * top.fraction).toFixed(0)}% of this DNA and matters most, ` +
+    `${low.motif} makes up ${(100 * low.fraction).toFixed(0)}% and matters least.`;
+}
+
+function drawSets() {
+  const base = withPositions(grid.curves.find((c) => c.t_celsius === extra.t_celsius));
+  const other = extra.measured.force;
+  const from = 1000, to = 2000; // a window short enough to see single rips
+  const inside = (y) => {
+    const x = y.map((_, i) => (i + 1) * extra.trap_step_nm);
+    const keep = x.map((v, i) => i).filter((i) => x[i] >= from && x[i] <= to);
+    return { x: keep.map((i) => x[i]), y: keep.map((i) => y[i]) };
+  };
+  const trace = (y, name, colour) => ({
+    ...inside(y), name, mode: "lines", line: { color: css(colour), width: 2 },
+    hovertemplate: `${name}: %{y:.2f} pN<extra></extra>`,
+  });
+  Plotly.react("sets", [
+    trace(base.force, "Melting, 2004", "--gc"), trace(other, "Unzipping, 2025", "--at"),
+  ], layout("Trap position (nm)", "Force (pN)", {
+    showlegend: true, hovermode: "x unified",
+    legend: { orientation: "h", x: 0, y: 1.02, yanchor: "bottom", font: { color: css("--ink-2") } },
+    xaxis: { range: [from, to], tickformat: ",d" },
+  }), PLOT_CONFIG);
+  $("sets-note").textContent =
+    `Energies from melting experiments (SantaLucia 2004) give a mean force of ${extra.base_mean_force.toFixed(1)} pN. ` +
+    `Energies the 2025 paper extracted from its own unzipping curves give ${extra.measured.mean_force.toFixed(1)} pN.`;
+}
+
+function drawExtensions() {
+  drawLandscape();
+  drawTornado();
+  drawSets();
+}
+
 /* ---------- tables ---------- */
 
 function row(cells) {
@@ -218,6 +309,13 @@ function fillTables(sources) {
       [`${sign}${b.difference_percent.toFixed(1)}%`, true],
     ]));
   }
+  const why = grid.diagnosis;
+  const slope = grid.benchmarks.find((b) => b.key === "mean_force_slope");
+  $("reading").textContent =
+    `Our DNA differs from the paper's, and composition alone can move the force: ${why.windows} other pieces of ` +
+    `lambda DNA would open between ${why.window_force_min.toFixed(1)} and ${why.window_force_max.toFixed(1)} pN at 25 °C. ` +
+    `The slope is the stronger test. Ours is ${slope.difference_percent.toFixed(0)}% too steep, outside the paper's error ` +
+    "bar of 0.003 pN/K. The likely cause is the entropy in the melting energies.";
   const paper = params.ssdna_vs_temperature.value;
   for (const c of grid.curves) {
     const i = paper.T_celsius.indexOf(c.t_celsius);
@@ -299,15 +397,18 @@ function frame(now) {
 async function start() {
   try {
     if (!window.Plotly) throw new Error("the chart library did not load");
-    const [g, p, fasta] = await Promise.all([
+    const [g, p, fasta, e] = await Promise.all([
       load("grid.json", "json"), load("params.json", "json"), load("lambda_J02459.fasta", "text"),
+      load("extensions.json", "json"),
     ]);
     grid = g;
+    extra = e;
     params = p.parameters;
     sequence = hairpinStem(fasta, params.hairpin_sequence.value);
     fillTables(p.sources);
     lam = 1500; // start in the middle of the action
     setTemperature(Number($("t").value));
+    drawExtensions();
   } catch (error) {
     $("error").hidden = false;
     $("error").textContent = `The demo could not start (${error.message}). It must be opened from a ` +
@@ -319,7 +420,11 @@ async function start() {
   $("play").addEventListener("click", () => setPlaying(!playing));
   $("full").on("plotly_click", (e) => { setPlaying(false); lam = e.points[0].x; update(); });
   addEventListener("resize", drawScene);
-  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { update(); drawTrend(); });
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
+    update();
+    drawTrend();
+    drawExtensions();
+  });
 }
 
 start();

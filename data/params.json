@@ -185,7 +185,8 @@
       "value": 29,
       "unit": "bp",
       "source": "rissone2025",
-      "status": "SOURCED"
+      "status": "SOURCED",
+      "note": "For information. The handles enter the model only through effective_stiffness."
     },
     "effective_stiffness": {
       "value": 65.0,
@@ -193,7 +194,7 @@
       "source": "rissone_figshare",
       "status": "DERIVED",
       "uncertainty": 5.0,
-      "note": "Combined trap and handle stiffness. We fitted straight lines to the fully folded branch (start of the pull to 0.3 pN below the mean unzipping force) in a sample of 15 raw molecule files. Fits with residual scatter below 0.27 pN were kept, because larger scatter means the segment already contains rips: 23 pulls, 9 molecules, mean of per-molecule medians 65.1, standard deviation between molecules 5.0. No clear temperature dependence: 64.8 at about 8 C, 65.5 at about 25 C; not measured at 42 C. Changing the scatter cutoff from 0.20 to 0.40 pN moves the mean between 68.6 and 60.5. Independent check: huguet2009 reports 60 +/- 5 pN/um for the group's trap."
+      "note": "Combined trap and handle stiffness. We fitted straight lines to the fully folded branch (start of the pull to 0.3 pN below the mean unzipping force) in a sample of 15 raw molecule files. Fits with residual scatter below 0.27 pN were kept, because larger scatter means the segment already contains rips: 23 pulls, 9 molecules, mean of per-molecule medians 65.1, standard deviation between molecules 5.0. No clear temperature dependence: 64.8 at about 8 C, 65.5 at about 25 C; not measured at 42 C. Changing the scatter cutoff from 0.20 to 0.40 pN moves the mean between 68.6 and 60.5. Independent check: huguet2009 reports 60 +/- 5 pN/um for the group's trap. The fitting script is not part of this repository. The mean force is the same for 60 and 70 pN/um (docs/METHODS.md)."
     },
     "loop_free_energy": {
       "value": 2.37,
@@ -484,6 +485,16 @@
       "source": "rissone2024_arxiv",
       "status": "SOURCED",
       "note": "Extended Data Tables 2 (dS) and 3 (dG), preprint v1. The authors derived these from their own unzipping curves, so using them is a consistency check, not a prediction. Keys are rewritten to the Biopython orientation of the same stack."
+    },
+    "ssdna_quoted_trends": {
+      "value": {
+        "persistence_length_slope": 0.006,
+        "interphosphate_slope": 0.0004
+      },
+      "unit": "nm/K",
+      "source": "rissone2025",
+      "status": "SOURCED",
+      "note": "Slopes quoted in the paper's text, 6(1)e-3 and 4(1)e-4 nm/K. Not used in the model. Used in docs/VALIDASI.md to show how much the assumed ssDNA trend matters."
     }
   },
   "benchmarks": {

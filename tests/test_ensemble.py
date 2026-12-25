@@ -22,6 +22,15 @@ def lambda_curve():
     return model.curve(model.full_range())
 
 
+def test_helix_extension_has_the_langevin_limits():
+    # Freely rotating dipole of length d, y = f d / kBT: x = d y / 3 for weak force and
+    # x = d (1 - 1 / y) for strong force (corrections are of order y^3 and exp(-2y)).
+    d = 2.0
+    weak, strong = 0.01 * kbt(T) / d, 20 * kbt(T) / d
+    assert ensemble.helix_extension(weak, d, T) == pytest.approx(d * 0.01 / 3, rel=0.01**2)
+    assert ensemble.helix_extension(strong, d, T) == pytest.approx(d * (1 - 1 / 20), rel=1e-12)
+
+
 def test_helix_energy_matches_numerical_integration():
     d = 2.0
     for f in (1e-4, 0.5, 15.0, 40.0):

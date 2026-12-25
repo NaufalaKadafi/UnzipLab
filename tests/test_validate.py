@@ -35,9 +35,13 @@ def test_coexistence_force_agrees_with_the_full_model(grid):
     assert short_cut == pytest.approx(full, abs=0.003)  # the paper's own error bar
 
 
-def test_grid_is_up_to_date_with_the_code(grid):
-    fresh = validate.run((25, "santalucia"))
-    saved = next(c for c in grid["curves"] if c["t_celsius"] == 25)
+@pytest.mark.parametrize("t_celsius", [7, 25, 42])
+def test_grid_is_up_to_date_with_the_code(grid, t_celsius):
+    fresh = validate.run((t_celsius, "santalucia"))
+    saved = next(c for c in grid["curves"] if c["t_celsius"] == t_celsius)
+    bench = next(b for b in grid["benchmarks"] if b["key"] == f"mean_force_{t_celsius}C")
+    assert saved["mean_force"] == pytest.approx(fresh.mean_unzipping_force(), abs=0.0000501)
+    assert bench["model"] == pytest.approx(fresh.mean_unzipping_force(), rel=1e-9)
     # The file stores three decimals for force and one for open base pairs.
     np.testing.assert_allclose(saved["force"], fresh.force, atol=0.0005001)
     np.testing.assert_allclose(saved["open_bp"], fresh.open_bp, atol=0.05001)

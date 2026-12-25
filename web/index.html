@@ -53,6 +53,7 @@ button { font: inherit; font-weight: 600; min-width: 96px; padding: 8px 16px; bo
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 .two .card { margin: 0; }
 .plot { height: 320px; }
+.plot.tall { height: 380px; }
 .scroll { overflow-x: auto; }
 table { border-collapse: collapse; width: 100%; font-size: .93rem; }
 th, td { text-align: left; padding: 8px 12px 8px 0; border-bottom: 1px solid var(--grid);
@@ -104,7 +105,7 @@ footer { padding-bottom: 56px; }
         <span><i style="background:var(--at)"></i>A·T pair (easier to open)</span>
       </div>
       <figcaption>Schematic, not to scale. The letters are the actual sequence at the average fork
-      position computed by the model.</figcaption>
+      position computed by the model. The real fork fluctuates around it.</figcaption>
     </figure>
 
     <div class="two">
@@ -124,8 +125,8 @@ footer { padding-bottom: 56px; }
 
   <section>
     <h2>Does it match the experiment?</h2>
-    <p>We compare with the unzipping forces measured by Rissone et al. (2025). Our energies come from
-    independent melting experiments, and nothing was tuned to fit.</p>
+    <p>We compare with the unzipping forces measured by Rissone et al. (2025). Our base-pair
+    energies come from melting experiments and the ssDNA elasticity from the paper. Nothing was tuned.</p>
     <figure class="card">
       <h3>Mean unzipping force falls as DNA warms up</h3>
       <div id="trend" class="plot"></div>
@@ -137,13 +138,36 @@ footer { padding-bottom: 56px; }
         <tbody id="bench"></tbody>
       </table>
       <p class="muted" style="margin-top:12px"><em>Input</em> rows use the paper's own ssDNA
-      measurements, so their agreement is not a prediction. Our slope is steeper. We traced
-      this to the entropy in the melting energies, not to the ssDNA elasticity.
+      measurements, so their agreement is not a prediction. <span id="reading"></span>
       <a href="https://doi.org/10.1038/s41467-025-57340-5">Paper</a>.</p>
       <details><summary>Mean force at every temperature</summary>
         <table><thead><tr><th class="num">°C</th><th class="num">Our model (pN)</th>
           <th class="num">Paper (pN)</th></tr></thead><tbody id="trend-table"></tbody></table>
       </details>
+    </div>
+  </section>
+
+  <section>
+    <h2>Beyond the paper: what the model adds</h2>
+    <p>These three views are additions to the reproduced model, not new discoveries. All are computed at 25 °C.</p>
+
+    <figure class="card">
+      <h3>Why the force jumps: the energy landscape at one rip</h3>
+      <div id="landscape" class="plot tall"></div>
+      <figcaption id="landscape-note"></figcaption>
+    </figure>
+
+    <div class="two">
+      <figure class="card">
+        <h3>Which base-pair energy matters most?</h3>
+        <div id="tornado" class="plot tall"></div>
+        <figcaption id="tornado-note"></figcaption>
+      </figure>
+      <figure class="card">
+        <h3>Two published energy sets, same DNA</h3>
+        <div id="sets" class="plot tall"></div>
+        <figcaption id="sets-note"></figcaption>
+      </figure>
     </div>
   </section>
 
@@ -189,10 +213,11 @@ footer { padding-bottom: 56px; }
   Smith and Ritort, Nature Communications 16:2688 (2025). All figures are drawn from our own
   computations. Charts use <a href="https://plotly.com/javascript/">Plotly.js</a> (MIT). The
   calculations use NumPy, SciPy and Biopython. Claude Code was used as a coding assistant. Built for the
-  Computational Science Challenge 2026.</p>
+  Computational Science Challenge 2026. <a href="https://github.com/NaufalaKadafi/UnzipLab">Code and full
+  references on GitHub</a>.</p>
 </footer>
-<script src="https://cdn.jsdelivr.net/npm/plotly.js-basic-dist-min@4.4.0/plotly-basic.min.js"
-  integrity="sha384-NsjWoGUjeD8u7vUi64XRbTEcZOsKkhPVZaveQXAejKz6/ZdTWSq982f+A0icC3kr"
+<script src="https://cdn.jsdelivr.net/npm/plotly.js-cartesian-dist-min@4.4.0/plotly-cartesian.min.js"
+  integrity="sha384-I7Z982U3Tf4Ov3EIYsSbJtjfRx2G9ebOnkxKW/z3SJj1fUxQWJvTY3TsWPTV7KQ8"
   crossorigin="anonymous"></script>
 <script src="app.js"></script>
 </body>

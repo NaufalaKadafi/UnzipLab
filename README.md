@@ -5,14 +5,31 @@ Computational Science Challenge 2026, track: Computational Physics.
 A from-scratch reproduction of the equilibrium DNA unzipping model used in Rissone et al.,
 Nature Communications 16:2688 (2025), to be followed by original extensions.
 
-**Status:** milestone M0 (units, parameters, sources). No model results yet.
+**Status:** milestone M4 (model and validation). The web demo is next.
 
-## Run the tests
+## Validation
+
+<!-- benchmark:start -->
+| Quantity | Kind | Paper | Our model | Difference |
+|---|---|---|---|---|
+| Mean unzipping force, 7 °C (pN) | prediction | 19.72 | 20.76 | +5.2% |
+| Mean unzipping force, 25 °C (pN) | prediction | 16.75 | 17.44 | +4.1% |
+| Mean unzipping force, 42 °C (pN) | prediction | 14.06 | 14.31 | +1.8% |
+| Slope with temperature (pN/K) | prediction | -0.165 | -0.184 | +11.4% |
+| ssDNA persistence length, 280 K (nm) | input | 0.74 | 0.69 | -6.8% |
+| ssDNA persistence length, 315 K (nm) | input | 0.88 | 0.87 | -0.9% |
+<!-- benchmark:end -->
+
+*Input* rows use the paper's own measurements, so they are not predictions. The energies come from
+melting experiments and nothing was tuned. Details: [docs/VALIDASI.md](docs/VALIDASI.md).
+
+## Run the tests and the validation
 
 ```
 python -m venv .venv
 .venv/Scripts/python -m pip install -r requirements.txt     # Linux/macOS: .venv/bin/python
 .venv/Scripts/python -m pytest
+.venv/Scripts/python -m core.validate     # rebuilds data/grid.json and the tables
 ```
 
 ## Sources and credits

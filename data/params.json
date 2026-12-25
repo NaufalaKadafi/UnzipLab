@@ -1,5 +1,5 @@
 {
-  "_about": "Every model parameter with value, unit and source. status is SOURCED or ASUMSI (assumption, to be shown in the app).",
+  "_about": "Every model parameter with value, unit and source. status is SOURCED (printed in the source), DERIVED (measured by us from the source's open data) or ASUMSI (assumption, to be shown in the app).",
   "sources": {
     "rissone2025": {
       "citation": "Rissone, Rico-Pasto, Smith, Ritort, DNA calorimetric force spectroscopy at single base pair resolution, Nature Communications 16:2688 (2025)",
@@ -24,6 +24,10 @@
     "genbank_lambda": {
       "citation": "Escherichia phage Lambda, complete genome, GenBank J02459.1, 48502 bp",
       "url": "https://www.ncbi.nlm.nih.gov/nuccore/J02459.1"
+    },
+    "rissone_figshare": {
+      "citation": "Rissone et al., raw unzipping data for rissone2025, figshare (2025), CC BY 4.0",
+      "url": "https://doi.org/10.6084/m9.figshare.28211567"
     }
   },
   "parameters": {
@@ -171,18 +175,20 @@
       "status": "SOURCED"
     },
     "effective_stiffness": {
-      "value": 60.0,
+      "value": 65.0,
       "unit": "pN/um",
-      "source": "huguet2009",
-      "status": "ASUMSI",
-      "note": "ASUMSI: measured trap stiffness 60 +/- 5 pN/um from an earlier experiment of the same group, used as the combined trap and handle stiffness because 29 bp handles are much stiffer than the trap. The 2025 paper fits k_eff at each temperature; we found no printed value in the text we read."
+      "source": "rissone_figshare",
+      "status": "DERIVED",
+      "uncertainty": 5.0,
+      "note": "Combined trap and handle stiffness. We fitted straight lines to the fully folded branch (start of the pull to 0.3 pN below the mean unzipping force) in a sample of 15 raw molecule files. Fits with residual scatter below 0.27 pN were kept, because larger scatter means the segment already contains rips: 23 pulls, 9 molecules, mean of per-molecule medians 65.1, standard deviation between molecules 5.0. No clear temperature dependence: 64.8 at about 8 C, 65.5 at about 25 C; not measured at 42 C. Changing the scatter cutoff from 0.20 to 0.40 pN moves the mean between 68.6 and 60.5. Independent check: huguet2009 reports 60 +/- 5 pN/um for the group's trap."
     },
     "loop_free_energy": {
-      "value": 2.27,
+      "value": 2.37,
       "unit": "kcal/mol",
       "source": "huguet2010",
-      "status": "ASUMSI",
-      "note": "ASUMSI: Fig. S13 best fit for the ACTA tetraloop. Its temperature is not varied in our model. The 2010 paper reports that it affects only the last rip."
+      "status": "SOURCED",
+      "uncertainty": 0.1,
+      "note": "Table 1, 'Best' column, measured at 298 K and 1 M NaCl for the ACTA tetraloop of the construct we simulate. ASUMSI: held constant at other temperatures, since no temperature dependence is given. The 2010 paper reports that the loop affects only the last rip."
     },
     "hairpin_sequence": {
       "value": {

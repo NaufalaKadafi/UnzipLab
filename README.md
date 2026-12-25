@@ -5,7 +5,7 @@ Computational Science Challenge 2026, track: Computational Physics.
 A from-scratch reproduction of the equilibrium DNA unzipping model used in Rissone et al.,
 Nature Communications 16:2688 (2025), to be followed by original extensions.
 
-**Status:** milestone M4 (model and validation). The web demo is next.
+**Status:** milestone M5 (model, validation and web demo).
 
 ## Validation
 
@@ -22,6 +22,15 @@ Nature Communications 16:2688 (2025), to be followed by original extensions.
 
 *Input* rows use the paper's own measurements, so they are not predictions. The energies come from
 melting experiments and nothing was tuned. Details: [docs/VALIDASI.md](docs/VALIDASI.md).
+
+## Run the demo
+
+```
+python -m http.server
+```
+
+Then open <http://localhost:8000/web/>. The page is static and reads the files in `data/`.
+Its trap and temperature sliders show results computed beforehand by the Python model.
 
 ## Run the tests and the validation
 
@@ -47,6 +56,6 @@ Entries marked `DERIVED` were measured by us from open data. Anything marked `AS
   [figshare 28211567](https://doi.org/10.6084/m9.figshare.28211567) (CC BY 4.0), and checked against
   Huguet, Forns, Ritort, [Phys. Rev. Lett. (2009)](https://arxiv.org/abs/1010.1169).
 - DNA sequence: phage lambda, [GenBank J02459.1](https://www.ncbi.nlm.nih.gov/nuccore/J02459.1).
-- Libraries: NumPy, SciPy, Biopython, pytest.
+- Libraries: NumPy, SciPy, Biopython, pytest. Charts: [Plotly.js](https://plotly.com/javascript/) 4.4.0 (MIT).
 
 No code or figures from the papers are used. Claude Code was used as a coding assistant.

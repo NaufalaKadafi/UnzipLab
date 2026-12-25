@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>UnzipLab: Unzipping DNA in a Virtual Optical Tweezer</title>
+<meta name="description" content="Pull a DNA hairpin apart base pair by base pair in a virtual optical tweezer and see how temperature changes the force it takes.">
+<style>
+:root {
+  color-scheme: light;
+  --page: #f9f9f9; --surface: #ffffff; --ink: #191919; --ink-2: #666666;
+  --grid: #e7e7e7; --axis: #c2c2c2; --border: rgba(11,11,11,.10);
+  --gc: #257de0; --at: #f47230; --good: #0aac23;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --page: #0b0b0b; --surface: #191919; --ink: #efefef; --ink-2: #9c9c9c;
+    --grid: #303030; --axis: #474747; --border: rgba(255,255,255,.10);
+    --gc: #338ced; --at: #e76624;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink);
+  font: 16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+main, header, footer { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+header { padding-top: 40px; }
+h1 { font-size: 2.1rem; line-height: 1.2; margin: 0 0 8px; }
+h2 { font-size: 1.35rem; margin: 48px 0 8px; }
+h3 { font-size: 1rem; margin: 0 0 4px; }
+p { max-width: 70ch; margin: 0 0 12px; }
+.lead { font-size: 1.1rem; }
+.muted, figcaption { color: var(--ink-2); font-size: .9rem; }
+a { color: inherit; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+  padding: 16px; margin: 16px 0; min-width: 0; }
+.controls { display: grid; grid-template-columns: auto 1fr 1fr; gap: 12px 24px; align-items: end; }
+.controls label { display: block; font-size: .9rem; color: var(--ink-2); }
+.controls output { color: var(--ink); font-weight: 600; }
+input[type=range] { width: 100%; height: 28px; accent-color: var(--gc); margin: 0; }
+button { font: inherit; font-weight: 600; min-width: 96px; padding: 8px 16px; border-radius: 8px;
+  border: 1px solid var(--ink); background: var(--ink); color: var(--surface); cursor: pointer; }
+:focus-visible { outline: 3px solid var(--gc); outline-offset: 2px; }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 12px 0 0; }
+.stats dt { font-size: .85rem; color: var(--ink-2); }
+.stats dd { margin: 0; font-size: 1.6rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+#scene { display: block; width: 100%; height: auto; }
+#scene text { font-family: inherit; }
+.key { display: flex; flex-wrap: wrap; gap: 6px 20px; font-size: .9rem; color: var(--ink-2); }
+.key i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px;
+  vertical-align: -1px; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.two .card { margin: 0; }
+.plot { height: 320px; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: .93rem; }
+th, td { text-align: left; padding: 8px 12px 8px 0; border-bottom: 1px solid var(--grid);
+  vertical-align: top; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tag { font-size: .8rem; border: 1px solid var(--axis); border-radius: 99px; padding: 1px 8px;
+  white-space: nowrap; }
+summary { cursor: pointer; }
+#error { border-color: #dc3c3d; }
+ul { padding-left: 20px; max-width: 70ch; }
+footer { padding-bottom: 56px; }
+@media (max-width: 760px) {
+  .controls, .two { grid-template-columns: 1fr; }
+  .stats dd { font-size: 1.2rem; }
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>UnzipLab: Unzipping DNA in a Virtual Optical Tweezer</h1>
+  <p class="lead">Hold one strand of a DNA hairpin, pull on the other with a laser trap, and the
+  double helix opens like a zipper. The force you feel is a readout of the sequence.</p>
+</header>
+<main>
+  <noscript><p class="card">This demo needs JavaScript.</p></noscript>
+  <p class="card" id="error" role="alert" hidden></p>
+
+  <section aria-label="Virtual experiment">
+    <div class="card">
+      <div class="controls">
+        <button id="play" type="button">Pull</button>
+        <label>Temperature: <output id="t-out"></output>
+          <input id="t" type="range" min="7" max="42" step="1" value="25"></label>
+        <label>Trap position: <output id="lam-out"></output>
+          <input id="lam" type="range" min="0" step="1" value="0"></label>
+      </div>
+      <dl class="stats">
+        <div><dt>Force on the DNA</dt><dd id="s-force"></dd></div>
+        <div><dt>Base pairs open</dt><dd id="s-open"></dd></div>
+        <div><dt>Mean unzipping force at this temperature</dt><dd id="s-mean"></dd></div>
+      </dl>
+    </div>
+
+    <figure class="card">
+      <svg id="scene" viewBox="0 0 900 350" preserveAspectRatio="xMidYMid meet" role="img"
+        aria-label="A DNA hairpin held between a pipette bead on the left and a laser-trapped bead on the right. The letters are the real bases at the opening fork."></svg>
+      <div class="key">
+        <span><i style="background:var(--gc)"></i>G·C pair (harder to open)</span>
+        <span><i style="background:var(--at)"></i>A·T pair (easier to open)</span>
+      </div>
+      <figcaption>Schematic, not to scale. The letters are the actual sequence at the average fork
+      position computed by the model.</figcaption>
+    </figure>
+
+    <div class="two">
+      <figure class="card">
+        <h3>Full pull: force against trap position</h3>
+        <div id="full" class="plot"></div>
+        <figcaption>The dot marks the current trap position. Click the curve to jump there.</figcaption>
+      </figure>
+      <figure class="card">
+        <h3>Close-up: the sawtooth</h3>
+        <div id="zoom" class="plot"></div>
+        <figcaption>Force climbs while the fork is stuck, then drops when a group of base pairs opens
+        at once. Those drops are called rips.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section>
+    <h2>Does it match the experiment?</h2>
+    <p>We compare with the unzipping forces measured by Rissone et al. (2025). Our energies come from
+    independent melting experiments, and nothing was tuned to fit.</p>
+    <figure class="card">
+      <h3>Mean unzipping force falls as DNA warms up</h3>
+      <div id="trend" class="plot"></div>
+    </figure>
+    <div class="card scroll">
+      <table>
+        <thead><tr><th>Quantity</th><th>Kind</th><th class="num">Paper</th>
+          <th class="num">Our model</th><th class="num">Difference</th></tr></thead>
+        <tbody id="bench"></tbody>
+      </table>
+      <p class="muted" style="margin-top:12px"><em>Input</em> rows use the paper's own ssDNA
+      measurements, so their agreement is not a prediction. Our slope is steeper. We traced
+      this to the entropy in the melting energies, not to the ssDNA elasticity.
+      <a href="https://doi.org/10.1038/s41467-025-57340-5">Paper</a>.</p>
+      <details><summary>Mean force at every temperature</summary>
+        <table><thead><tr><th class="num">°C</th><th class="num">Our model (pN)</th>
+          <th class="num">Paper (pN)</th></tr></thead><tbody id="trend-table"></tbody></table>
+      </details>
+    </div>
+  </section>
+
+  <section>
+    <h2>How it works</h2>
+    <p>For each trap position, the model considers every possible number of open base pairs. Each state
+    has three energy costs: breaking the base-pair stacks, stretching the released single strands, and
+    displacing the bead in the trap. Statistical mechanics (Boltzmann weights) then gives the average
+    force.</p>
+    <p>The key detail is that the <strong>trap position</strong> is held fixed, not the force. The
+    force can then drop when base pairs open, which is what makes the sawtooth. At fixed force the
+    molecule could only get longer as you pull harder, and no sawtooth would appear.</p>
+  </section>
+
+  <section>
+    <h2>Limitations</h2>
+    <ul>
+      <li>The model describes equilibrium only. It has no kinetics, so pulling speed and hysteresis are
+      not included.</li>
+      <li>We simulate a published 6,770 bp lambda DNA hairpin, not the paper's 3,593 bp one, whose
+      sequence we could not find in print. The comparison covers force level and temperature trend,
+      not individual rips.</li>
+      <li>Base-pair enthalpies and entropies are held constant with temperature.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Parameters and sources</h2>
+    <div class="card scroll">
+      <table>
+        <thead><tr><th>Parameter</th><th class="num">Value</th><th>Status</th><th>Source</th></tr></thead>
+        <tbody id="params"></tbody>
+      </table>
+      <p class="muted" style="margin-top:12px"><strong>SOURCED</strong>: printed in the source.
+      <strong>DERIVED</strong>: measured by us from the source's open data.
+      <strong>ASSUMPTION</strong>: not backed by a source.</p>
+    </div>
+  </section>
+</main>
+<footer>
+  <h2>Credits</h2>
+  <p>This is a from-scratch reproduction of the equilibrium unzipping model used in Rissone, Rico-Pasto,
+  Smith and Ritort, Nature Communications 16:2688 (2025). All figures are drawn from our own
+  computations. Charts use <a href="https://plotly.com/javascript/">Plotly.js</a> (MIT). The
+  calculations use NumPy, SciPy and Biopython. Claude Code was used as a coding assistant. Built for the
+  Computational Science Challenge 2026.</p>
+</footer>
+<script src="https://cdn.jsdelivr.net/npm/plotly.js-basic-dist-min@4.4.0/plotly-basic.min.js"
+  integrity="sha384-NsjWoGUjeD8u7vUi64XRbTEcZOsKkhPVZaveQXAejKz6/ZdTWSq982f+A0icC3kr"
+  crossorigin="anonymous"></script>
+<script src="app.js"></script>
+</body>
+</html>
